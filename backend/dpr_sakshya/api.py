@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import json
+import logging
 import tempfile
+import time
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+from . import __version__
 
 from .report import (
     ObservationStore,
@@ -37,8 +41,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+logger = logging.getLogger("dpr_sakshya.api")
+MAX_FILES_PER_RUN = 20
+MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB per PDF
+
 store = ObservationStore()
 SYNTHETIC_DIR = Path("synthetic_demo")
+
+
+@app.middleware("http")
+async def add_process_time_header(request: Request, call_next):
+    t0 = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    logger.info("%s %s -> %d (%.2f ms)", request.method, request.url.path, response.status_code, elapsed_ms)
+    return response
 
 
 class DecisionRequest(BaseModel):
@@ -47,8 +65,14 @@ class DecisionRequest(BaseModel):
 
 
 @app.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "dpr-sakshya"}
+def health() -> dict:
+    return {
+        "status": "ok",
+        "service": "dpr-sakshya",
+        "version": __version__,
+        "store_writable": store.store_dir.exists(),
+        "synthetic_demo_ready": (SYNTHETIC_DIR / "SYNTHETIC_Technical_Schedule.pdf").exists(),
+    }
 
 
 @app.post("/api/validate")
@@ -58,6 +82,11 @@ async def validate_pdfs(
 ) -> dict:
     if not files:
         raise HTTPException(status_code=400, detail="No PDF files uploaded.")
+    if len(files) > MAX_FILES_PER_RUN:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Too many files ({len(files)}). Maximum {MAX_FILES_PER_RUN} PDFs per run.",
+        )
 
     parsed_types: list[str] = []
     if doc_types:
@@ -80,6 +109,11 @@ async def validate_pdfs(
                     detail=f"Unsupported file '{fname}'. Only PDF files are accepted.",
                 )
             raw_bytes = await up.read()
+            if len(raw_bytes) > MAX_FILE_SIZE_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"File '{fname}' exceeds the 50 MB per-file upload limit.",
+                )
             if not raw_bytes.startswith(b"%PDF-"):
                 raise HTTPException(
                     status_code=400,

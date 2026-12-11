@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 import json
+import os
+import threading
 import time
 import uuid
 from collections import Counter
@@ -112,31 +114,41 @@ def run_validation(
 
 
 class ObservationStore:
-    """Simple JSON-backed store for validation runs and officer decisions."""
+    """Thread-safe, atomic JSON-backed store for validation runs and officer decisions."""
 
     def __init__(self, store_dir: Path = DEFAULT_STORE_DIR) -> None:
         self.store_dir = Path(store_dir)
         self.store_dir.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
 
     def _path(self, run_id: str) -> Path:
         safe_id = "".join(c for c in run_id if c.isalnum() or c in "-_")
         return self.store_dir / f"{safe_id}.json"
 
+    def _atomic_write(self, target: Path, payload: dict[str, Any]) -> None:
+        tmp = target.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        os.replace(tmp, target)
+
     def save(self, result: ValidationResult) -> Path:
         p = self._path(result.run_id)
-        p.write_text(json.dumps(result.to_dict(), indent=2), encoding="utf-8")
+        with self._lock:
+            self._atomic_write(p, result.to_dict())
         return p
 
     def load(self, run_id: str) -> Optional[dict[str, Any]]:
         p = self._path(run_id)
         if not p.exists():
             return None
-        return json.loads(p.read_text(encoding="utf-8"))
+        with self._lock:
+            return json.loads(p.read_text(encoding="utf-8"))
 
     def list_runs(self, limit: int = 15) -> list[dict[str, Any]]:
         """List recent validation runs sorted newest-first."""
         items: list[dict[str, Any]] = []
-        for p in self.store_dir.glob("*.json"):
+        with self._lock:
+            files = list(self.store_dir.glob("*.json"))
+        for p in files:
             try:
                 data = json.loads(p.read_text(encoding="utf-8"))
                 items.append(
@@ -157,20 +169,22 @@ class ObservationStore:
     def update_decision(
         self, run_id: str, obs_id: str, decision: str, remarks: str = ""
     ) -> Optional[dict[str, Any]]:
-        data = self.load(run_id)
-        if data is None:
-            return None
-        updated = None
-        for obs in data.get("observations", []):
-            if obs.get("observation_id") == obs_id:
-                obs["officer_decision"] = decision
-                obs["officer_remarks"] = remarks
-                updated = obs
-                break
-        if updated is None:
-            return None
-        self._path(run_id).write_text(json.dumps(data, indent=2), encoding="utf-8")
-        return updated
+        p = self._path(run_id)
+        with self._lock:
+            if not p.exists():
+                return None
+            data = json.loads(p.read_text(encoding="utf-8"))
+            updated = None
+            for obs in data.get("observations", []):
+                if obs.get("observation_id") == obs_id:
+                    obs["officer_decision"] = decision
+                    obs["officer_remarks"] = remarks
+                    updated = obs
+                    break
+            if updated is None:
+                return None
+            self._atomic_write(p, data)
+            return updated
 
 
 def export_json(result_dict: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:

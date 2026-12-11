@@ -232,6 +232,9 @@ def test_api_synthetic_and_decisions():
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
     assert r_health.json()["status"] == "ok"
+    assert "version" in r_health.json()
+    assert r_health.json()["store_writable"] is True
+    assert "X-Process-Time-Ms" in r_health.headers
 
     r_syn = client.post("/api/demo/synthetic")
     assert r_syn.status_code == 200
