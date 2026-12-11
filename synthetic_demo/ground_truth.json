@@ -1,0 +1,125 @@
+{
+  "dataset": "SYNTHETIC_DEMO",
+  "disclaimer": "Synthetic test fixtures only. Never present as real NHAI DPR findings.",
+  "total_planted_errors": 16,
+  "severity_breakdown": {
+    "Critical": 2,
+    "Major": 10,
+    "Minor": 3,
+    "Advisory": 1
+  },
+  "planted_errors": [
+    {
+      "id": 1,
+      "rule_id": "R01",
+      "severity": "Critical",
+      "entity": "Box Culvert count",
+      "description": "Schedule has 5 Box Culvert rows vs Report 4 rows."
+    },
+    {
+      "id": 2,
+      "rule_id": "R01",
+      "severity": "Critical",
+      "entity": "Minor Bridge count",
+      "description": "Schedule has 2 Minor Bridge rows vs Report 1 row."
+    },
+    {
+      "id": 3,
+      "rule_id": "R07",
+      "severity": "Major",
+      "entity": "MNB-002",
+      "description": "Orphan structure MNB-002 present in Schedule, absent in Report."
+    },
+    {
+      "id": 4,
+      "rule_id": "R02",
+      "severity": "Major",
+      "entity": "BC-002 chainage",
+      "description": "BC-002 at 4+200 in Schedule vs 4+550 in Report."
+    },
+    {
+      "id": 5,
+      "rule_id": "R03",
+      "severity": "Major",
+      "entity": "BC-003 span",
+      "description": "BC-003 span 6.00 m in Schedule vs 4.00 m in Report."
+    },
+    {
+      "id": 6,
+      "rule_id": "R03",
+      "severity": "Major",
+      "entity": "MNB-001 width",
+      "description": "MNB-001 width 12.00 m in Schedule vs 10.50 m in Report."
+    },
+    {
+      "id": 7,
+      "rule_id": "R04",
+      "severity": "Major",
+      "entity": "Main carriageway width",
+      "description": "7.0 m in Schedule vs 7.5 m in Report."
+    },
+    {
+      "id": 8,
+      "rule_id": "R05",
+      "severity": "Major",
+      "entity": "Ruling design speed",
+      "description": "100 kmph in Schedule vs 80 kmph in Report."
+    },
+    {
+      "id": 9,
+      "rule_id": "R06",
+      "severity": "Major",
+      "entity": "VUP-001",
+      "description": "Missing mandatory Span/Width in Schedule."
+    },
+    {
+      "id": 10,
+      "rule_id": "R08",
+      "severity": "Major",
+      "entity": "BC-004",
+      "description": "Duplicate entry BC-004 in Schedule."
+    },
+    {
+      "id": 11,
+      "rule_id": "R10",
+      "severity": "Major",
+      "entity": "PUP-001 (Schedule)",
+      "description": "Chainage 28+500 exceeds 25+000 project length in Schedule."
+    },
+    {
+      "id": 12,
+      "rule_id": "R10",
+      "severity": "Major",
+      "entity": "PUP-001 (Report)",
+      "description": "Chainage 28+500 exceeds 25+000 project length in Report."
+    },
+    {
+      "id": 13,
+      "rule_id": "R09",
+      "severity": "Minor",
+      "entity": "VUP-001 chainage order",
+      "description": "16+000 appears after 18+500 in Schedule."
+    },
+    {
+      "id": 14,
+      "rule_id": "R11",
+      "severity": "Minor",
+      "entity": "Schedule stated total",
+      "description": "Stated total 15 vs 14 detail rows in Schedule."
+    },
+    {
+      "id": 15,
+      "rule_id": "R11",
+      "severity": "Minor",
+      "entity": "Report stated total",
+      "description": "Stated total 10 vs 12 detail rows in Report."
+    },
+    {
+      "id": 16,
+      "rule_id": "R12",
+      "severity": "Advisory",
+      "entity": "ROB-001 chainage format",
+      "description": "Malformed chainage '21+1250' (metres >= 1000) in Schedule."
+    }
+  ]
+}

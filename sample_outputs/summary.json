@@ -1,0 +1,109 @@
+{
+  "run_id": "synthetic-demo",
+  "created_at": "2026-12-11T04:57:43.842117+00:00",
+  "is_synthetic": true,
+  "documents": [
+    {
+      "filename": "SYNTHETIC_Technical_Schedule.pdf",
+      "doc_type": "Schedule A-D",
+      "num_pages": 1,
+      "total_chars": 1086,
+      "is_scanned_no_text": false
+    },
+    {
+      "filename": "SYNTHETIC_DPR_Report.pdf",
+      "doc_type": "Main Report",
+      "num_pages": 1,
+      "total_chars": 1037,
+      "is_scanned_no_text": false
+    }
+  ],
+  "stats": {
+    "pages_processed": 2,
+    "documents_count": 2,
+    "rows_checked": 28,
+    "rows_passed": 12,
+    "total_observations": 16,
+    "positive_controls_count": 8,
+    "severity_counts": {
+      "Critical": 2,
+      "Major": 10,
+      "Minor": 3,
+      "Advisory": 1
+    },
+    "rule_counts": {
+      "R01": 2,
+      "R02": 1,
+      "R03": 2,
+      "R04": 1,
+      "R05": 1,
+      "R06": 1,
+      "R07": 1,
+      "R08": 1,
+      "R09": 1,
+      "R10": 2,
+      "R11": 2,
+      "R12": 1
+    },
+    "runtime_ms": 5241.6
+  },
+  "positive_controls": [
+    {
+      "control_id": "PC-001",
+      "rule_id": "R01",
+      "check_name": "Major Bridge count reconciliation",
+      "summary": "Major Bridge counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).",
+      "evidence": "SYNTHETIC_Technical_Schedule.pdf, p.1..1: 1 Major Bridge row(s) in table"
+    },
+    {
+      "control_id": "PC-002",
+      "rule_id": "R01",
+      "check_name": "Pedestrian Underpass count reconciliation",
+      "summary": "Pedestrian Underpass counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).",
+      "evidence": "SYNTHETIC_Technical_Schedule.pdf, p.1..1: 1 Pedestrian Underpass row(s) in table"
+    },
+    {
+      "control_id": "PC-003",
+      "rule_id": "R01",
+      "check_name": "Pipe Culvert count reconciliation",
+      "summary": "Pipe Culvert counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (3) = SYNTHETIC_DPR_Report.pdf (3).",
+      "evidence": "SYNTHETIC_Technical_Schedule.pdf, p.1..1: 3 Pipe Culvert row(s) in table"
+    },
+    {
+      "control_id": "PC-004",
+      "rule_id": "R01",
+      "check_name": "Road Over Bridge count reconciliation",
+      "summary": "Road Over Bridge counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).",
+      "evidence": "SYNTHETIC_Technical_Schedule.pdf, p.1..1: 1 Road Over Bridge row(s) in table"
+    },
+    {
+      "control_id": "PC-005",
+      "rule_id": "R01",
+      "check_name": "Vehicular Underpass count reconciliation",
+      "summary": "Vehicular Underpass counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).",
+      "evidence": "SYNTHETIC_Technical_Schedule.pdf, p.1..1: 1 Vehicular Underpass row(s) in table"
+    },
+    {
+      "control_id": "PC-006",
+      "rule_id": "R02/R03",
+      "check_name": "Cross-document structure ID matching",
+      "summary": "Checked 12 matched structure ID(s) across SYNTHETIC_DPR_Report.pdf, SYNTHETIC_Technical_Schedule.pdf.",
+      "evidence": ""
+    },
+    {
+      "control_id": "PC-007",
+      "rule_id": "R04",
+      "check_name": "Paved shoulder width consistency",
+      "summary": "Paved shoulder width is consistent across 2 citations (1.5 m).",
+      "evidence": "SYNTHETIC_Technical_Schedule.pdf, p.1: \"Paved Shoulder Width: 1.5 m.\""
+    },
+    {
+      "control_id": "PC-008",
+      "rule_id": "N07",
+      "check_name": "Project-length consistency",
+      "summary": "Project length reconciles across 2 citations (25.000 km).",
+      "evidence": "SYNTHETIC_Technical_Schedule.pdf, p.1: \"Total Project Length: 25.000 km.\""
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>DPR-Sakshya Observation Sheet — synthetic-demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; color: #0B1220; background: #f8fafc; }
+    h1 { color: #0B2A4A; margin-bottom: 4px; }
+    .meta { color: #475569; margin-bottom: 16px; font-size: 14px; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; min-width: 140px; }
+    .card strong { display: block; font-size: 20px; color: #0B2A4A; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; vertical-align: top; }
+    th { background: #0B2A4A; color: #fff; }
+    .sev { padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; text-transform: uppercase; }
+    .sev-critical { background: #fee2e2; color: #991b1b; }
+    .sev-major { background: #ffedd5; color: #9a3412; }
+    .sev-minor { background: #fef9c3; color: #854d0e; }
+    .sev-advisory { background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+  <h1>DPR-Sakshya Observation Sheet (For Officer Review)</h1>
+  <div class="meta">Run ID: synthetic-demo | Generated: 2026-12-11T04:57:43.842117+00:00</div>
+  <div style="background:#FFD166;color:#0B1220;padding:10px 16px;font-weight:700;border-radius:6px;margin-bottom:16px;">SYNTHETIC DEMO OUTPUT — Generated from synthetic test PDFs for demonstration only. Not real NHAI DPR data.</div>
+  <div class="stats">
+    <div class="card"><span>Documents</span><strong>2</strong></div>
+    <div class="card"><span>Pages</span><strong>2</strong></div>
+    <div class="card"><span>Rows Checked</span><strong>28</strong></div>
+    <div class="card"><span>Observations</span><strong>16</strong></div>
+    <div class="card"><span>Positive Controls</span><strong>8</strong></div>
+  </div>
+  <h2>Positive Controls (Verified Consistent)</h2>
+  <ul><li><strong>PC-001 (R01)</strong>: Major Bridge counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).</li><li><strong>PC-002 (R01)</strong>: Pedestrian Underpass counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).</li><li><strong>PC-003 (R01)</strong>: Pipe Culvert counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (3) = SYNTHETIC_DPR_Report.pdf (3).</li><li><strong>PC-004 (R01)</strong>: Road Over Bridge counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).</li><li><strong>PC-005 (R01)</strong>: Vehicular Underpass counts reconcile across documents: SYNTHETIC_Technical_Schedule.pdf (1) = SYNTHETIC_DPR_Report.pdf (1).</li><li><strong>PC-006 (R02/R03)</strong>: Checked 12 matched structure ID(s) across SYNTHETIC_DPR_Report.pdf, SYNTHETIC_Technical_Schedule.pdf.</li><li><strong>PC-007 (R04)</strong>: Paved shoulder width is consistent across 2 citations (1.5 m).</li><li><strong>PC-008 (N07)</strong>: Project length reconciles across 2 citations (25.000 km).</li></ul>
+  <h2>Observations</h2>
+  <table>
+    <thead>
+      <tr><th>ID / Rule</th><th>Severity</th><th>Entity &amp; Finding</th><th>Conflicting Values &amp; Evidence</th><th>Suggested Action &amp; Clause Note</th><th>Officer Decision</th></tr>
+    </thead>
+    <tbody>
+      
+            <tr>
+              <td><strong>OBS-001</strong><br><small>R01 - Structure count mismatch</small></td>
+              <td><span class="sev sev-critical">Critical</span></td>
+              <td><strong>Box Culvert count</strong><br>SYNTHETIC_Technical_Schedule.pdf records 5 Box Culvert(s), whereas SYNTHETIC_DPR_Report.pdf states 4 Box Culvert(s) (difference of 1).</td>
+              <td><strong>A:</strong> SYNTHETIC_Technical_Schedule.pdf: 5<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1..1: 5 Box Culvert row(s) in table</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_DPR_Report.pdf: 4<br><small>SYNTHETIC_DPR_Report.pdf, p.1..1: 4 Box Culvert row(s) in table</small></td>
+              <td>Reconcile the Box Culvert inventory between SYNTHETIC_Technical_Schedule.pdf and SYNTHETIC_DPR_Report.pdf and update summary tables.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-002</strong><br><small>R01 - Structure count mismatch</small></td>
+              <td><span class="sev sev-critical">Critical</span></td>
+              <td><strong>Minor Bridge count</strong><br>SYNTHETIC_Technical_Schedule.pdf records 2 Minor Bridge(s), whereas SYNTHETIC_DPR_Report.pdf states 1 Minor Bridge(s) (difference of 1).</td>
+              <td><strong>A:</strong> SYNTHETIC_Technical_Schedule.pdf: 2<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1..1: 2 Minor Bridge row(s) in table</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_DPR_Report.pdf: 1<br><small>SYNTHETIC_DPR_Report.pdf, p.1..1: 1 Minor Bridge row(s) in table</small></td>
+              <td>Reconcile the Minor Bridge inventory between SYNTHETIC_Technical_Schedule.pdf and SYNTHETIC_DPR_Report.pdf and update summary tables.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-003</strong><br><small>R02 - Chainage mismatch</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>BC-002 chainage</strong><br>Structure BC-002 is located at Ch. 4+550 in SYNTHETIC_DPR_Report.pdf but at Ch. 4+200 in SYNTHETIC_Technical_Schedule.pdf (shift of 350 m).</td>
+              <td><strong>A:</strong> SYNTHETIC_DPR_Report.pdf: Ch. 4+550<br><small>SYNTHETIC_DPR_Report.pdf, p.1: "BC-002 | Box Culvert | 4+550 | 4.0 | 12.0"</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_Technical_Schedule.pdf: Ch. 4+200<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "BC-002 | Box Culvert | 4+200 | 4.0 | 12.0"</small></td>
+              <td>Verify exact chainage of BC-002 from alignment drawings and update both documents.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-004</strong><br><small>R03 - Dimension mismatch</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>BC-003 span</strong><br>Structure BC-003 has span 4.00 m in SYNTHETIC_DPR_Report.pdf vs 6.00 m in SYNTHETIC_Technical_Schedule.pdf.</td>
+              <td><strong>A:</strong> SYNTHETIC_DPR_Report.pdf: 4.00 m<br><small>SYNTHETIC_DPR_Report.pdf, p.1: "BC-003 | Box Culvert | 8+400 | 4.0 | 12.0"</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_Technical_Schedule.pdf: 6.00 m<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "BC-003 | Box Culvert | 8+400 | 6.0 | 12.0"</small></td>
+              <td>Confirm structural span of BC-003 against GAD drawings and harmonise tables.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-005</strong><br><small>R03 - Dimension mismatch</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>MNB-001 width</strong><br>Structure MNB-001 has width 10.50 m in SYNTHETIC_DPR_Report.pdf vs 12.00 m in SYNTHETIC_Technical_Schedule.pdf.</td>
+              <td><strong>A:</strong> SYNTHETIC_DPR_Report.pdf: 10.50 m<br><small>SYNTHETIC_DPR_Report.pdf, p.1: "MNB-001 | Minor Bridge | 10+500 | 18.0 | 10.5"</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_Technical_Schedule.pdf: 12.00 m<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "MNB-001 | Minor Bridge | 10+500 | 18.0 | 12.0"</small></td>
+              <td>Confirm structural width of MNB-001 against GAD drawings and harmonise tables.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-006</strong><br><small>R04 - Carriageway/shoulder width inconsistency</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>Main carriageway width</strong><br>Main carriageway width is stated as 7 m in SYNTHETIC_Technical_Schedule.pdf (p.1) but 7.5 m in SYNTHETIC_DPR_Report.pdf (p.1).</td>
+              <td><strong>A:</strong> SYNTHETIC_Technical_Schedule.pdf: 7 m<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "Design Parameters: Main Carriageway Width: 7.0 m."</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_DPR_Report.pdf: 7.5 m<br><small>SYNTHETIC_DPR_Report.pdf, p.1: "Chapter 3 Design Standards: Main Carriageway Width: 7.5 m."</small></td>
+              <td>Confirm main carriageway width from approved cross-section/alignment standards and align all chapters.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-007</strong><br><small>R05 - Design-speed inconsistency</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>Ruling design speed</strong><br>Ruling design speed is stated as 100 kmph in SYNTHETIC_Technical_Schedule.pdf (p.1) but 80 kmph in SYNTHETIC_DPR_Report.pdf (p.1).</td>
+              <td><strong>A:</strong> SYNTHETIC_Technical_Schedule.pdf: 100 kmph<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "Ruling Design Speed: 100 kmph."</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_DPR_Report.pdf: 80 kmph<br><small>SYNTHETIC_DPR_Report.pdf, p.1: "Ruling Design Speed: 80 kmph."</small></td>
+              <td>Confirm ruling design speed from approved cross-section/alignment standards and align all chapters.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-008</strong><br><small>R06 - Missing mandatory field</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>VUP-001 (Span/Width dimension)</strong><br>Structure row VUP-001 in SYNTHETIC_Technical_Schedule.pdf is missing mandatory field(s): Span/Width dimension.</td>
+              <td><strong>A:</strong> SYNTHETIC_Technical_Schedule.pdf: Missing Span/Width dimension<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "VUP-001 | Vehicular Underpass | 16+000 |  | "</small><br><br>
+                  <strong>B:</strong> Expected: Non-empty Chainage, Type, and Dimension<br><small>Schema requirement: mandatory schedule fields</small></td>
+              <td>Populate the missing Span/Width dimension field(s) in SYNTHETIC_Technical_Schedule.pdf.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-009</strong><br><small>R07 - Orphan structure</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>MNB-002 (Minor Bridge at Ch. 14+800)</strong><br>Structure MNB-002 (Minor Bridge) appears in SYNTHETIC_Technical_Schedule.pdf but is absent from SYNTHETIC_DPR_Report.pdf.</td>
+              <td><strong>A:</strong> SYNTHETIC_Technical_Schedule.pdf: Present (MNB-002)<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "MNB-002 | Minor Bridge | 14+800 | 24.0 | 12.0"</small><br><br>
+                  <strong>B:</strong> SYNTHETIC_DPR_Report.pdf: Absent<br><small>SYNTHETIC_DPR_Report.pdf: No row found for MNB-002</small></td>
+              <td>Verify whether MNB-002 is part of the approved scope and add or remove it consistently across all documents.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-010</strong><br><small>R08 - Duplicate entry</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>Duplicate structure ID BC-004</strong><br>Structure ID BC-004 appears multiple times in SYNTHETIC_Technical_Schedule.pdf (p.1 and p.1).</td>
+              <td><strong>A:</strong> First occurrence (p.1): BC-004<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "BC-004 | Box Culvert | 12+300 | 4.0 | 12.0"</small><br><br>
+                  <strong>B:</strong> Duplicate occurrence (p.1): BC-004<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "BC-004 | Box Culvert | 12+300 | 4.0 | 12.0"</small></td>
+              <td>Remove the duplicate entry or assign a distinct Structure ID in SYNTHETIC_Technical_Schedule.pdf.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-011</strong><br><small>R10 - Out-of-range value</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>PUP-001 chainage range</strong><br>Structure PUP-001 chainage 28+500 falls outside project limit (25+000).</td>
+              <td><strong>A:</strong> SYNTHETIC_Technical_Schedule.pdf: Ch. 28+500<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "PUP-001 | Pedestrian Underpass | 28+500 | 4.0 | 10.0"</small><br><br>
+                  <strong>B:</strong> Project limit: 25+000<br><small>Project stretch boundary</small></td>
+              <td>Verify whether the structure chainage has a km typo or lies outside the project scope.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-012</strong><br><small>R10 - Out-of-range value</small></td>
+              <td><span class="sev sev-major">Major</span></td>
+              <td><strong>PUP-001 chainage range</strong><br>Structure PUP-001 chainage 28+500 falls outside project limit (25+000).</td>
+              <td><strong>A:</strong> SYNTHETIC_DPR_Report.pdf: Ch. 28+500<br><small>SYNTHETIC_DPR_Report.pdf, p.1: "PUP-001 | Pedestrian Underpass | 28+500 | 4.0 | 10.0"</small><br><br>
+                  <strong>B:</strong> Project limit: 25+000<br><small>Project stretch boundary</small></td>
+              <td>Verify whether the structure chainage has a km typo or lies outside the project scope.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-013</strong><br><small>R09 - Chainage sequence error</small></td>
+              <td><span class="sev sev-minor">Minor</span></td>
+              <td><strong>VUP-001 chainage order</strong><br>Chainage 16+000 (VUP-001) is out of ascending order after 18+500 in SYNTHETIC_Technical_Schedule.pdf.</td>
+              <td><strong>A:</strong> Previous row: Ch. 18+500<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "PC-003 | Pipe Culvert | 18+500 | 1.2 | 12.0"</small><br><br>
+                  <strong>B:</strong> Current row: Ch. 16+000<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "VUP-001 | Vehicular Underpass | 16+000 |  | "</small></td>
+              <td>Sort the structure table in ascending chainage order or verify chainage typo.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-014</strong><br><small>R11 - Arithmetic error</small></td>
+              <td><span class="sev sev-minor">Minor</span></td>
+              <td><strong>SYNTHETIC_DPR_Report.pdf stated total structures</strong><br>Stated total in SYNTHETIC_DPR_Report.pdf is 10, whereas the sum of individual rows is 12 (difference 2).</td>
+              <td><strong>A:</strong> Stated total: 10<br><small>SYNTHETIC_DPR_Report.pdf, p.1: "TOTAL | Total Structures | - | 10 | -"</small><br><br>
+                  <strong>B:</strong> Computed sum: 12<br><small>SYNTHETIC_DPR_Report.pdf: 12 detail structure rows</small></td>
+              <td>Recalculate and correct the total row in SYNTHETIC_DPR_Report.pdf.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-015</strong><br><small>R11 - Arithmetic error</small></td>
+              <td><span class="sev sev-minor">Minor</span></td>
+              <td><strong>SYNTHETIC_Technical_Schedule.pdf stated total structures</strong><br>Stated total in SYNTHETIC_Technical_Schedule.pdf is 15, whereas the sum of individual rows is 14 (difference 1).</td>
+              <td><strong>A:</strong> Stated total: 15<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "TOTAL | Total Structures | - | 15 | -"</small><br><br>
+                  <strong>B:</strong> Computed sum: 14<br><small>SYNTHETIC_Technical_Schedule.pdf: 14 detail structure rows</small></td>
+              <td>Recalculate and correct the total row in SYNTHETIC_Technical_Schedule.pdf.<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+            <tr>
+              <td><strong>OBS-016</strong><br><small>R12 - Unit/format anomaly</small></td>
+              <td><span class="sev sev-advisory">Advisory</span></td>
+              <td><strong>ROB-001 chainage format</strong><br>Malformed chainage notation in SYNTHETIC_Technical_Schedule.pdf: Metres part >= 1000 in '21+1250' (expected 000-999).</td>
+              <td><strong>A:</strong> Raw notation: '21+1250'<br><small>SYNTHETIC_Technical_Schedule.pdf, p.1: "ROB-001 | Road Over Bridge | 21+1250 | 30.0 | 12.0"</small><br><br>
+                  <strong>B:</strong> Expected canonical format: km+mmm (e.g. 120+620)<br><small>Standard NHAI chainage notation</small></td>
+              <td>Standardise chainage formatting to km+mmm (3-digit metres).<br><small><em>Applicable IRC/MoRTH provision to be mapped by domain expert (not asserted by this prototype)</em></small></td>
+              <td>Pending review</td>
+            </tr>
+            
+    </tbody>
+  </table>
+</body>
+</html>
