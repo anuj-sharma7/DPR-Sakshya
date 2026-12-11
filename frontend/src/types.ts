@@ -2,6 +2,13 @@ export type Severity = "Critical" | "Major" | "Minor" | "Advisory";
 export type OfficerDecision = "" | "Accept" | "Reject" | "Needs clarification";
 export type DocType = "Main Report" | "Schedule A-D" | "TCS" | "Other";
 
+export interface DecisionHistoryEntry {
+  decision: string;
+  remarks: string;
+  officer_role: string;
+  updated_at: string;
+}
+
 export interface Observation {
   observation_id: string;
   rule_id: string;
@@ -17,6 +24,14 @@ export interface Observation {
   clause_reference: string;
   officer_decision: OfficerDecision;
   officer_remarks: string;
+  decision_history?: DecisionHistoryEntry[];
+}
+
+export interface ToleranceConfig {
+  chainage_tol_m: number;
+  dimension_tol_m: number;
+  segment_length_tol_m: number;
+  max_plausible_width_m: number;
 }
 
 export interface PositiveControl {

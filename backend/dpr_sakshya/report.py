@@ -22,7 +22,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from .extract import ExtractedBundle, extract_bundle
 from .ingest import IngestedDocument, ingest_pdf
-from .models import Observation, PositiveControl, ValidationResult
+from .models import Observation, PositiveControl, ToleranceConfig, ValidationResult
 from .real_adapter import run_pack_b_rules
 from .rules import run_pack_a_rules
 
@@ -33,12 +33,14 @@ def run_validation(
     pdf_inputs: list[tuple[str | Path, str, Optional[str]]],
     is_synthetic: bool = False,
     run_id: Optional[str] = None,
+    tolerances: Optional[ToleranceConfig] = None,
 ) -> ValidationResult:
     """Ingest PDFs, extract structured records, run Pack A & B rules, and return ValidationResult.
 
     pdf_inputs: list of (file_path, doc_type, optional_display_name)
     """
     t0 = time.perf_counter()
+    tol = tolerances or ToleranceConfig()
     docs: list[IngestedDocument] = []
     warnings: list[str] = []
 
@@ -48,8 +50,8 @@ def run_validation(
         warnings.extend(doc.warnings)
 
     bundle: ExtractedBundle = extract_bundle(docs)
-    obs_a, pos_a = run_pack_a_rules(bundle)
-    obs_b, pos_b = run_pack_b_rules(bundle)
+    obs_a, pos_a = run_pack_a_rules(bundle, tolerances=tol)
+    obs_b, pos_b = run_pack_b_rules(bundle, tolerances=tol)
 
     all_obs = obs_a + obs_b
     all_pos = pos_a + pos_b
@@ -110,6 +112,7 @@ def run_validation(
         positive_controls=all_pos,
         stats=stats,
         warnings=warnings,
+        tolerances=tol.to_dict(),
     )
 
 
@@ -167,7 +170,12 @@ class ObservationStore:
         return items[:limit]
 
     def update_decision(
-        self, run_id: str, obs_id: str, decision: str, remarks: str = ""
+        self,
+        run_id: str,
+        obs_id: str,
+        decision: str,
+        remarks: str = "",
+        officer_role: str = "NHAI Reviewing Officer",
     ) -> Optional[dict[str, Any]]:
         p = self._path(run_id)
         with self._lock:
@@ -179,12 +187,57 @@ class ObservationStore:
                 if obs.get("observation_id") == obs_id:
                     obs["officer_decision"] = decision
                     obs["officer_remarks"] = remarks
+                    history = obs.setdefault("decision_history", [])
+                    history.append(
+                        {
+                            "decision": decision or "Cleared",
+                            "remarks": remarks,
+                            "officer_role": officer_role,
+                            "updated_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                    )
                     updated = obs
                     break
             if updated is None:
                 return None
             self._atomic_write(p, data)
             return updated
+
+
+def compare_runs(baseline: dict[str, Any], revised: dict[str, Any]) -> dict[str, Any]:
+    """Compare two validation runs (e.g. Draft DPR R1 vs Revised R2) deterministically."""
+    def _sig(obs: dict[str, Any]) -> tuple[str, str]:
+        return (str(obs.get("rule_id", "")), str(obs.get("entity", "")).strip().lower())
+
+    base_obs = baseline.get("observations", [])
+    rev_obs = revised.get("observations", [])
+
+    base_map: dict[tuple[str, str], dict[str, Any]] = {}
+    for o in base_obs:
+        base_map.setdefault(_sig(o), o)
+
+    rev_map: dict[tuple[str, str], dict[str, Any]] = {}
+    for o in rev_obs:
+        rev_map.setdefault(_sig(o), o)
+
+    resolved = [o for sig, o in base_map.items() if sig not in rev_map]
+    persistent = [o for sig, o in rev_map.items() if sig in base_map]
+    new_issues = [o for sig, o in rev_map.items() if sig not in base_map]
+
+    return {
+        "baseline_run_id": baseline.get("run_id"),
+        "revised_run_id": revised.get("run_id"),
+        "summary": {
+            "baseline_total": len(base_obs),
+            "revised_total": len(rev_obs),
+            "resolved_count": len(resolved),
+            "persistent_count": len(persistent),
+            "new_issues_count": len(new_issues),
+        },
+        "resolved": resolved,
+        "persistent": persistent,
+        "new_issues": new_issues,
+    }
 
 
 def export_json(result_dict: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:

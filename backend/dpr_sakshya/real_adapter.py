@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from typing import Optional
 
 from .extract import ExtractedBundle, SegmentRecord
-from .models import Observation, PositiveControl
+from .models import Observation, PositiveControl, ToleranceConfig
 from .normalise import format_chainage, segment_span
 
 
@@ -40,7 +41,10 @@ def _add_obs(
 
 
 def _check_n01_n02_n03_n04_n11_segments(
-    bundle: ExtractedBundle, obs: list[Observation], pos: list[PositiveControl]
+    bundle: ExtractedBundle,
+    obs: list[Observation],
+    pos: list[PositiveControl],
+    tol: ToleranceConfig,
 ) -> None:
     """N01 (segment length), N02 (LHS+RHS & implausible width), N03 (ordering), N04 (totals), N11 (Sr. No.)."""
     if not bundle.segments:
@@ -72,7 +76,7 @@ def _check_n01_n02_n03_n04_n11_segments(
                     stated = float(r.stated_length_m.value)
                     length_checked += 1
                     sum_length_m += stated
-                    if abs(stated - computed_span) > 1.0:
+                    if abs(stated - computed_span) > tol.segment_length_tol_m:
                         _add_obs(
                             obs,
                             "N01",
@@ -128,7 +132,7 @@ def _check_n01_n02_n03_n04_n11_segments(
                 ("RHS width", r.rhs_width_m),
                 ("Total width", r.total_width_m),
             ):
-                if pv and isinstance(pv.value, (int, float)) and pv.value > 100.0:
+                if pv and isinstance(pv.value, (int, float)) and pv.value > tol.max_plausible_width_m:
                     ch_lbl = (
                         f"Ch. {r.from_parsed.formatted}-{r.to_parsed.formatted}"
                         if from_valid and to_valid
@@ -424,12 +428,14 @@ def _check_n08_n10_n12(bundle: ExtractedBundle, obs: list[Observation]) -> None:
 
 def run_pack_b_rules(
     bundle: ExtractedBundle,
+    tolerances: Optional[ToleranceConfig] = None,
 ) -> tuple[list[Observation], list[PositiveControl]]:
     """Run all Pack B rules (N01-N12) deterministically on an ExtractedBundle."""
+    tol = tolerances or ToleranceConfig()
     obs: list[Observation] = []
     pos: list[PositiveControl] = []
 
-    _check_n01_n02_n03_n04_n11_segments(bundle, obs, pos)
+    _check_n01_n02_n03_n04_n11_segments(bundle, obs, pos, tol)
     _check_n06_n07_n09_params(bundle, obs, pos)
     _check_n08_n10_n12(bundle, obs)
 

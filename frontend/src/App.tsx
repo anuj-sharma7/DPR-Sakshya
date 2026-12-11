@@ -10,10 +10,12 @@ import {
   FileCheck2,
   FileText,
   Filter,
+  GitCompare,
   Info,
   Play,
   Search,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Upload,
   X,
@@ -24,6 +26,7 @@ import {
   OfficerDecision,
   RULE_CATALOGUE,
   Severity,
+  ToleranceConfig,
   ValidationRun,
 } from "./types";
 
@@ -76,6 +79,20 @@ export default function App() {
   const [modalRemarks, setModalRemarks] = useState("");
   const [recentRuns, setRecentRuns] = useState<RecentRunItem[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showTolerances, setShowTolerances] = useState(false);
+  const [tolerances, setTolerances] = useState<ToleranceConfig>({
+    chainage_tol_m: 1.0,
+    dimension_tol_m: 0.05,
+    segment_length_tol_m: 1.0,
+    max_plausible_width_m: 100.0,
+  });
+  const [officerRole, setOfficerRole] = useState("Project Director (PD)");
+  const [compareTargetId, setCompareTargetId] = useState("");
+  const [compareResult, setCompareResult] = useState<{
+    summary: { resolved_count: number; persistent_count: number; new_issues_count: number };
+    resolved: Observation[];
+    new_issues: Observation[];
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -183,6 +200,7 @@ export default function App() {
       const fd = new FormData();
       files.forEach((f) => fd.append("files", f.file));
       fd.append("doc_types", JSON.stringify(files.map((f) => f.docType)));
+      fd.append("tolerances", JSON.stringify(tolerances));
 
       setTimeout(() => setStage((s) => (s === "ingesting" ? "extracting" : s)), 350);
       setTimeout(() => setStage((s) => (s === "extracting" ? "validating" : s)), 750);
@@ -233,7 +251,7 @@ export default function App() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ decision, remarks }),
+          body: JSON.stringify({ decision, remarks, officer_role: officerRole }),
         }
       );
       if (!res.ok) return;
@@ -488,6 +506,98 @@ export default function App() {
                   </div>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      style={{ justifyContent: "space-between", fontSize: 12.5 }}
+                      onClick={() => setShowTolerances((s) => !s)}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        <Sliders size={14} /> Validation Tolerances
+                      </span>
+                      <span>{showTolerances ? "Hide" : "Configure"}</span>
+                    </button>
+
+                    {showTolerances && (
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          gap: 8,
+                          background: "#0B1220",
+                          border: "1px solid #233454",
+                          borderRadius: 10,
+                          padding: 10,
+                          fontSize: 12,
+                        }}
+                      >
+                        <label>
+                          Chainage tol (m)
+                          <input
+                            type="number"
+                            step="0.5"
+                            className="file-select"
+                            style={{ width: "100%", marginTop: 4 }}
+                            value={tolerances.chainage_tol_m}
+                            onChange={(e) =>
+                              setTolerances((t) => ({
+                                ...t,
+                                chainage_tol_m: Number(e.target.value) || 0,
+                              }))
+                            }
+                          />
+                        </label>
+                        <label>
+                          Dimension tol (m)
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="file-select"
+                            style={{ width: "100%", marginTop: 4 }}
+                            value={tolerances.dimension_tol_m}
+                            onChange={(e) =>
+                              setTolerances((t) => ({
+                                ...t,
+                                dimension_tol_m: Number(e.target.value) || 0,
+                              }))
+                            }
+                          />
+                        </label>
+                        <label>
+                          Segment len tol (m)
+                          <input
+                            type="number"
+                            step="0.5"
+                            className="file-select"
+                            style={{ width: "100%", marginTop: 4 }}
+                            value={tolerances.segment_length_tol_m}
+                            onChange={(e) =>
+                              setTolerances((t) => ({
+                                ...t,
+                                segment_length_tol_m: Number(e.target.value) || 0,
+                              }))
+                            }
+                          />
+                        </label>
+                        <label>
+                          Max width (m)
+                          <input
+                            type="number"
+                            step="10"
+                            className="file-select"
+                            style={{ width: "100%", marginTop: 4 }}
+                            value={tolerances.max_plausible_width_m}
+                            onChange={(e) =>
+                              setTolerances((t) => ({
+                                ...t,
+                                max_plausible_width_m: Number(e.target.value) || 100,
+                              }))
+                            }
+                          />
+                        </label>
+                      </div>
+                    )}
+
                     <button
                       type="button"
                       className="btn-primary"
@@ -766,6 +876,61 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            {/* Revision Diff (R1 vs R2) */}
+            {recentRuns.filter((r) => r.run_id !== runData.run_id).length > 0 && (
+              <div className="panel-card" style={{ marginBottom: 20 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 13.5 }}>
+                    <GitCompare size={16} color="#FFD166" /> Revision Diff (Compare Against Baseline Run)
+                  </span>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <select
+                      className="file-select"
+                      aria-label="Select baseline run to compare"
+                      value={compareTargetId}
+                      onChange={(e) => setCompareTargetId(e.target.value)}
+                    >
+                      <option value="">Select baseline run...</option>
+                      {recentRuns
+                        .filter((r) => r.run_id !== runData.run_id)
+                        .map((r) => (
+                          <option key={r.run_id} value={r.run_id}>
+                            {r.run_id} ({r.total_observations} obs)
+                          </option>
+                        ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      disabled={!compareTargetId}
+                      onClick={async () => {
+                        if (!compareTargetId) return;
+                        const res = await fetch(
+                          `${API_BASE}/api/runs/${compareTargetId}/compare/${runData.run_id}`
+                        );
+                        if (res.ok) setCompareResult(await res.json());
+                      }}
+                    >
+                      Compare
+                    </button>
+                  </div>
+                </div>
+                {compareResult && (
+                  <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 12, fontSize: 13 }}>
+                    <span style={{ color: "#6EE7B7", fontWeight: 700 }}>
+                      Resolved: {compareResult.summary.resolved_count}
+                    </span>
+                    <span style={{ color: "#FFD166", fontWeight: 700 }}>
+                      Persistent: {compareResult.summary.persistent_count}
+                    </span>
+                    <span style={{ color: "#FCA5A5", fontWeight: 700 }}>
+                      New Regressions: {compareResult.summary.new_issues_count}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Officer Review Progress */}
             <div className="panel-card" style={{ marginBottom: 20 }}>
@@ -1091,10 +1256,25 @@ export default function App() {
               <div style={{ fontSize: 12.5, color: "#FFD166" }}>{detailObs.clause_reference}</div>
             </div>
 
-            <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 6 }}>
               <label htmlFor="officer-remarks" style={{ fontSize: 13, fontWeight: 700 }}>
                 Officer Remarks
               </label>
+              <label style={{ fontSize: 12, color: "#B6C3D9", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                Role:
+                <select
+                  className="file-select"
+                  value={officerRole}
+                  onChange={(e) => setOfficerRole(e.target.value)}
+                >
+                  <option value="Project Director (PD)">Project Director (PD)</option>
+                  <option value="Regional Officer (RO)">Regional Officer (RO)</option>
+                  <option value="Independent Engineer (IE)">Independent Engineer (IE)</option>
+                  <option value="NHAI Reviewing Officer">NHAI Reviewing Officer</option>
+                </select>
+              </label>
+            </div>
+            <div>
               <textarea
                 id="officer-remarks"
                 className="remarks-area"
@@ -1103,6 +1283,21 @@ export default function App() {
                 onChange={(e) => setModalRemarks(e.target.value)}
               />
             </div>
+
+            {detailObs.decision_history && detailObs.decision_history.length > 0 && (
+              <div className="ev-box" style={{ marginTop: 12 }}>
+                <div className="ev-label">Decision Audit Trail</div>
+                <ul style={{ margin: "6px 0 0 16px", padding: 0, fontSize: 12, color: "#B6C3D9" }}>
+                  {detailObs.decision_history.map((h, i) => (
+                    <li key={i} style={{ marginBottom: 4 }}>
+                      <strong>{h.decision}</strong> by {h.officer_role} ·{" "}
+                      <span className="mono">{h.updated_at.slice(0, 19).replace("T", " ")}Z</span>
+                      {h.remarks ? ` — "${h.remarks}"` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="obs-footer" style={{ marginTop: 14 }}>
               <div className="decision-group">

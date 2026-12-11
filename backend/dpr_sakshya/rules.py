@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from typing import Callable
+from typing import Callable, Optional
 
 from .extract import ExtractedBundle, StructureRecord
-from .models import Observation, PositiveControl
+from .models import Observation, PositiveControl, ToleranceConfig
 from .normalise import format_chainage
 
 
@@ -114,7 +114,10 @@ def _check_r01_structure_counts(
 
 
 def _check_r02_r03_r07_cross_doc_structures(
-    bundle: ExtractedBundle, obs: list[Observation], pos: list[PositiveControl]
+    bundle: ExtractedBundle,
+    obs: list[Observation],
+    pos: list[PositiveControl],
+    tol: ToleranceConfig,
 ) -> None:
     """R02 (chainage mismatch), R03 (dimension mismatch), R07 (orphan structure)."""
     by_id: dict[str, list[StructureRecord]] = defaultdict(list)
@@ -179,7 +182,7 @@ def _check_r02_r03_r07_cross_doc_structures(
             and rb.chainage_parsed.is_valid
         ):
             diff_m = abs(ra.chainage_parsed.metres - rb.chainage_parsed.metres)
-            if diff_m > 1.0:
+            if diff_m > tol.chainage_tol_m:
                 _make_obs(
                     obs,
                     "R02",
@@ -199,7 +202,7 @@ def _check_r02_r03_r07_cross_doc_structures(
             pa = getattr(ra, attr)
             pb = getattr(rb, attr)
             if pa and pb and isinstance(pa.value, (int, float)) and isinstance(pb.value, (int, float)):
-                if abs(pa.value - pb.value) > 0.05:
+                if abs(pa.value - pb.value) > tol.dimension_tol_m:
                     _make_obs(
                         obs,
                         "R03",
@@ -510,13 +513,15 @@ def _check_r11_arithmetic_totals(bundle: ExtractedBundle, obs: list[Observation]
 
 def run_pack_a_rules(
     bundle: ExtractedBundle,
+    tolerances: Optional[ToleranceConfig] = None,
 ) -> tuple[list[Observation], list[PositiveControl]]:
     """Run all Pack A rules (R01-R12) deterministically on an ExtractedBundle."""
+    tol = tolerances or ToleranceConfig()
     obs: list[Observation] = []
     pos: list[PositiveControl] = []
 
     _check_r01_structure_counts(bundle, obs, pos)
-    _check_r02_r03_r07_cross_doc_structures(bundle, obs, pos)
+    _check_r02_r03_r07_cross_doc_structures(bundle, obs, pos, tol)
     _check_r04_r05_design_params(bundle, obs, pos)
     _check_r06_missing_mandatory(bundle, obs)
     _check_r08_r09_r10_r12_table_integrity(bundle, obs)

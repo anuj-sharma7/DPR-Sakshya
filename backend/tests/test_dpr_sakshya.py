@@ -252,10 +252,18 @@ def test_api_synthetic_and_decisions():
     obs_id = r_obs.json()["observations"][0]["observation_id"]
     r_dec = client.post(
         f"/api/runs/{run_id}/observations/{obs_id}/decision",
-        json={"decision": "Accept", "remarks": "Confirmed by RO"},
+        json={"decision": "Accept", "remarks": "Confirmed by RO", "officer_role": "Regional Officer (RO)"},
     )
     assert r_dec.status_code == 200
     assert r_dec.json()["observation"]["officer_decision"] == "Accept"
+    assert len(r_dec.json()["observation"]["decision_history"]) >= 1
+    assert r_dec.json()["observation"]["decision_history"][-1]["officer_role"] == "Regional Officer (RO)"
+
+    # Revision diff endpoint (compare run against itself -> 0 resolved, 0 new)
+    r_cmp = client.get(f"/api/runs/{run_id}/compare/{run_id}")
+    assert r_cmp.status_code == 200
+    assert r_cmp.json()["summary"]["resolved_count"] == 0
+    assert r_cmp.json()["summary"]["new_issues_count"] == 0
 
     for fmt in ("json", "csv", "xlsx", "pdf"):
         r_exp = client.get(f"/api/runs/{run_id}/export?format={fmt}")

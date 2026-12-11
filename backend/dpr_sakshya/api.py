@@ -16,9 +16,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import __version__
-
+from .models import ToleranceConfig
 from .report import (
     ObservationStore,
+    compare_runs,
     export_csv,
     export_html,
     export_pdf,
@@ -62,6 +63,7 @@ async def add_process_time_header(request: Request, call_next):
 class DecisionRequest(BaseModel):
     decision: str  # "Accept" | "Reject" | "Needs clarification" | ""
     remarks: str = ""
+    officer_role: str = "NHAI Reviewing Officer"
 
 
 @app.get("/api/health")
@@ -79,6 +81,7 @@ def health() -> dict:
 async def validate_pdfs(
     files: list[UploadFile] = File(...),
     doc_types: Optional[str] = Form(default=None),
+    tolerances: Optional[str] = Form(default=None),
 ) -> dict:
     if not files:
         raise HTTPException(status_code=400, detail="No PDF files uploaded.")
@@ -124,8 +127,23 @@ async def validate_pdfs(
             dtype = parsed_types[idx] if idx < len(parsed_types) else "Other"
             pdf_inputs.append((dest, dtype, Path(fname).name))
 
+        tol_cfg = ToleranceConfig()
+        if tolerances:
+            try:
+                tol_data = json.loads(tolerances)
+                if isinstance(tol_data, dict):
+                    tol_cfg = ToleranceConfig(
+                        chainage_tol_m=float(tol_data.get("chainage_tol_m", 1.0)),
+                        dimension_tol_m=float(tol_data.get("dimension_tol_m", 0.05)),
+                        segment_length_tol_m=float(tol_data.get("segment_length_tol_m", 1.0)),
+                        project_length_tol_km=float(tol_data.get("project_length_tol_km", 0.0005)),
+                        max_plausible_width_m=float(tol_data.get("max_plausible_width_m", 100.0)),
+                    )
+            except (json.JSONDecodeError, TypeError, ValueError):
+                pass
+
         try:
-            result = run_validation(pdf_inputs, is_synthetic=False)
+            result = run_validation(pdf_inputs, is_synthetic=False, tolerances=tol_cfg)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -241,12 +259,25 @@ def set_officer_decision(run_id: str, obs_id: str, body: DecisionRequest) -> dic
             status_code=400,
             detail=f"Invalid decision '{body.decision}'. Must be one of {sorted(allowed)}.",
         )
-    updated = store.update_decision(run_id, obs_id, body.decision, body.remarks)
+    updated = store.update_decision(
+        run_id, obs_id, body.decision, body.remarks, officer_role=body.officer_role
+    )
     if updated is None:
         raise HTTPException(
             status_code=404, detail=f"Observation '{obs_id}' in run '{run_id}' not found."
         )
     return {"status": "updated", "observation": updated}
+
+
+@app.get("/api/runs/{run_id}/compare/{other_run_id}")
+def compare_two_runs(run_id: str, other_run_id: str) -> dict:
+    base = store.load(run_id)
+    rev = store.load(other_run_id)
+    if base is None:
+        raise HTTPException(status_code=404, detail=f"Baseline run '{run_id}' not found.")
+    if rev is None:
+        raise HTTPException(status_code=404, detail=f"Revised run '{other_run_id}' not found.")
+    return compare_runs(base, rev)
 
 
 @app.get("/api/runs/{run_id}/export")
