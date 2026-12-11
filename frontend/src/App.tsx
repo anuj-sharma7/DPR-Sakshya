@@ -1,8 +1,11 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
+  Check,
   CheckCircle2,
+  Clock,
+  Copy,
   Download,
   FileCheck2,
   FileText,
@@ -32,6 +35,14 @@ interface SelectedFile {
   docType: DocType;
 }
 
+interface RecentRunItem {
+  run_id: string;
+  created_at: string;
+  is_synthetic: boolean;
+  documents_count: number;
+  total_observations: number;
+}
+
 const API_BASE = "";
 
 function guessDocType(name: string): DocType {
@@ -59,11 +70,50 @@ export default function App() {
 
   // Dashboard filters
   const [sevFilter, setSevFilter] = useState<Severity | "All">("All");
+  const [pendingOnly, setPendingOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [detailObs, setDetailObs] = useState<Observation | null>(null);
   const [modalRemarks, setModalRemarks] = useState("");
+  const [recentRuns, setRecentRuns] = useState<RecentRunItem[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const loadRecentRuns = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/runs`);
+      if (res.ok) {
+        const data = await res.json();
+        setRecentRuns(data.runs || []);
+      }
+    } catch {
+      // backend may still be starting
+    }
+  };
+
+  useEffect(() => {
+    loadRecentRuns();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && detailObs) {
+        setDetailObs(null);
+      } else if (
+        e.key === "/" &&
+        screen === "dashboard" &&
+        !detailObs &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detailObs, screen]);
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return;
@@ -100,9 +150,29 @@ export default function App() {
     };
     setRunData(full);
     setSevFilter("All");
+    setPendingOnly(false);
     setSearchQuery("");
     setStage("done");
     setScreen("dashboard");
+    loadRecentRuns();
+  };
+
+  const copyObservationSummary = async (obs: Observation) => {
+    const text = [
+      `[${obs.severity.toUpperCase()}] ${obs.observation_id} (${obs.rule_id}: ${obs.rule_name})`,
+      `Entity: ${obs.entity}`,
+      `Finding: ${obs.finding}`,
+      `Evidence A: ${obs.value_a} — ${obs.evidence_a}`,
+      `Evidence B: ${obs.value_b} — ${obs.evidence_b}`,
+      `Action: ${obs.suggested_action}`,
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(obs.observation_id);
+      setTimeout(() => setCopiedId((prev) => (prev === obs.observation_id ? null : prev)), 1500);
+    } catch {
+      // clipboard blocked
+    }
   };
 
   const handleRunValidation = async () => {
@@ -192,6 +262,7 @@ export default function App() {
     const needle = searchQuery.trim().toLowerCase();
     return runData.observations.filter((o) => {
       if (sevFilter !== "All" && o.severity !== sevFilter) return false;
+      if (pendingOnly && o.officer_decision) return false;
       if (!needle) return true;
       return (
         o.entity.toLowerCase().includes(needle) ||
@@ -203,7 +274,22 @@ export default function App() {
         o.observation_id.toLowerCase().includes(needle)
       );
     });
-  }, [runData, sevFilter, searchQuery]);
+  }, [runData, sevFilter, pendingOnly, searchQuery]);
+
+  const reviewStats = useMemo(() => {
+    if (!runData) return { total: 0, reviewed: 0, accept: 0, reject: 0, clarify: 0, pending: 0 };
+    let accept = 0;
+    let reject = 0;
+    let clarify = 0;
+    for (const o of runData.observations) {
+      if (o.officer_decision === "Accept") accept++;
+      else if (o.officer_decision === "Reject") reject++;
+      else if (o.officer_decision === "Needs clarification") clarify++;
+    }
+    const total = runData.observations.length;
+    const reviewed = accept + reject + clarify;
+    return { total, reviewed, accept, reject, clarify, pending: total - reviewed };
+  }, [runData]);
 
   const ruleChartEntries = useMemo(() => {
     if (!runData) return [];
@@ -420,10 +506,57 @@ export default function App() {
                     >
                       <Sparkles size={16} /> Try Synthetic Demo (16 Planted Errors)
                     </button>
+
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+                      <a
+                        href={`${API_BASE}/api/demo/synthetic/files/SYNTHETIC_Technical_Schedule.pdf`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-ghost"
+                        style={{ fontSize: 11.5, textDecoration: "none" }}
+                      >
+                        <Download size={12} /> Sample Schedule PDF
+                      </a>
+                      <a
+                        href={`${API_BASE}/api/demo/synthetic/files/SYNTHETIC_DPR_Report.pdf`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-ghost"
+                        style={{ fontSize: 11.5, textDecoration: "none" }}
+                      >
+                        <Download size={12} /> Sample Report PDF
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+
+            {recentRuns.length > 0 && (
+              <div className="panel-card" style={{ marginBottom: 20 }}>
+                <h2 className="panel-title">
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <Clock size={15} color="#FFD166" /> Recent Validation Runs (Click to Reopen)
+                  </span>
+                </h2>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  {recentRuns.slice(0, 6).map((r) => (
+                    <button
+                      key={r.run_id}
+                      type="button"
+                      className="btn-ghost"
+                      onClick={() => fetchFullRun(r.run_id)}
+                    >
+                      <span className="mono" style={{ color: "#FFD166" }}>{r.run_id}</span>
+                      <span>· {r.total_observations} obs</span>
+                      {r.is_synthetic && (
+                        <span style={{ fontSize: 10.5, color: "#6EE7B7" }}>(Synthetic)</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="how-strip" aria-label="How DPR-Sakshya works">
               <div className="how-card">
@@ -634,6 +767,30 @@ export default function App() {
               )}
             </div>
 
+            {/* Officer Review Progress */}
+            <div className="panel-card" style={{ marginBottom: 20 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 8 }}>
+                <strong style={{ fontSize: 13.5 }}>
+                  Officer Review Progress: {reviewStats.reviewed} / {reviewStats.total} reviewed
+                </strong>
+                <div style={{ display: "flex", gap: 12, fontSize: 12, color: "#B6C3D9", flexWrap: "wrap" }}>
+                  <span style={{ color: "#6EE7B7" }}>Accept: {reviewStats.accept}</span>
+                  <span style={{ color: "#FCA5A5" }}>Reject: {reviewStats.reject}</span>
+                  <span style={{ color: "#FFD166" }}>Clarify: {reviewStats.clarify}</span>
+                  <span>Pending: {reviewStats.pending}</span>
+                </div>
+              </div>
+              <div className="bar-track" style={{ height: 10 }}>
+                <div
+                  className="bar-fill"
+                  style={{
+                    width: `${reviewStats.total ? (reviewStats.reviewed / reviewStats.total) * 100 : 0}%`,
+                    background: "linear-gradient(90deg, #0A7A5C, #10B981)",
+                  }}
+                />
+              </div>
+            </div>
+
             {/* Filters & Exports */}
             <div className="filter-bar">
               <div className="chips" role="group" aria-label="Filter observations by severity">
@@ -655,6 +812,14 @@ export default function App() {
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  className={`chip ${pendingOnly ? "active" : ""}`}
+                  aria-pressed={pendingOnly}
+                  onClick={() => setPendingOnly((p) => !p)}
+                >
+                  Pending only ({reviewStats.pending})
+                </button>
               </div>
 
               <div className="search-wrap">
@@ -665,10 +830,11 @@ export default function App() {
                     style={{ position: "absolute", left: 10, top: 11 }}
                   />
                   <input
+                    ref={searchInputRef}
                     type="search"
                     className="search-input"
                     style={{ paddingLeft: 30 }}
-                    placeholder="Search entity, chainage, doc, page..."
+                    placeholder="Search (press /) entity, chainage, doc..."
                     aria-label="Search observations"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -712,16 +878,34 @@ export default function App() {
                           For officer review
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        className="btn-ghost"
-                        onClick={() => {
-                          setDetailObs(obs);
-                          setModalRemarks(obs.officer_remarks || "");
-                        }}
-                      >
-                        Inspect &amp; Remarks
-                      </button>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          aria-label={`Copy summary for ${obs.observation_id}`}
+                          onClick={() => copyObservationSummary(obs)}
+                        >
+                          {copiedId === obs.observation_id ? (
+                            <>
+                              <Check size={14} color="#6EE7B7" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={14} /> Copy
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          onClick={() => {
+                            setDetailObs(obs);
+                            setModalRemarks(obs.officer_remarks || "");
+                          }}
+                        >
+                          Inspect &amp; Remarks
+                        </button>
+                      </div>
                     </div>
 
                     <div className="obs-entity">{obs.entity}</div>

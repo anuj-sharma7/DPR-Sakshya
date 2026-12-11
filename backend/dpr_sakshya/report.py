@@ -133,6 +133,27 @@ class ObservationStore:
             return None
         return json.loads(p.read_text(encoding="utf-8"))
 
+    def list_runs(self, limit: int = 15) -> list[dict[str, Any]]:
+        """List recent validation runs sorted newest-first."""
+        items: list[dict[str, Any]] = []
+        for p in self.store_dir.glob("*.json"):
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                items.append(
+                    {
+                        "run_id": data.get("run_id", p.stem),
+                        "created_at": data.get("created_at", ""),
+                        "is_synthetic": data.get("is_synthetic", False),
+                        "documents_count": data.get("stats", {}).get("documents_count", 0),
+                        "total_observations": data.get("stats", {}).get("total_observations", 0),
+                        "severity_counts": data.get("stats", {}).get("severity_counts", {}),
+                    }
+                )
+            except Exception:
+                continue
+        items.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+        return items[:limit]
+
     def update_decision(
         self, run_id: str, obs_id: str, decision: str, remarks: str = ""
     ) -> Optional[dict[str, Any]]:

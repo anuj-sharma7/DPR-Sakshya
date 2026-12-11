@@ -258,6 +258,14 @@ def test_api_synthetic_and_decisions():
         r_exp = client.get(f"/api/runs/{run_id}/export?format={fmt}")
         assert r_exp.status_code == 200
 
+    r_runs = client.get("/api/runs")
+    assert r_runs.status_code == 200
+    assert any(item["run_id"] == run_id for item in r_runs.json()["runs"])
+
+    r_syn_pdf = client.get("/api/demo/synthetic/files/SYNTHETIC_Technical_Schedule.pdf")
+    assert r_syn_pdf.status_code == 200
+    assert r_syn_pdf.content.startswith(b"%PDF-")
+
     # Non-PDF upload rejected cleanly
     r_bad = client.post(
         "/api/validate",

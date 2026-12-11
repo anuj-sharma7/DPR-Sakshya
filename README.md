@@ -84,17 +84,17 @@ npm install
 cd ..
 ```
 
-### Start Backend (One Command)
+### One-Command Full App Launch (Backend + Built Frontend)
 ```powershell
 $env:PYTHONPATH="backend"; .\.venv\Scripts\python.exe -m dpr_sakshya serve
 ```
-Backend runs at `http://127.0.0.1:8000` (API docs at `/docs`).
+Open **`http://127.0.0.1:8000`** (serves both the React dashboard and FastAPI `/api/*` + `/docs`).
 
-### Start Frontend (One Command)
+### Development Mode (Separate Frontend Hot-Reload)
 ```powershell
 cd frontend; npm run dev
 ```
-Frontend runs at `http://localhost:5173`.
+Frontend dev server runs at `http://localhost:5173` (proxying `/api` to `:8000`).
 
 ### CLI Usage (No Frontend Required)
 ```powershell

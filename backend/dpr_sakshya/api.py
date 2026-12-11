@@ -10,6 +10,7 @@ from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .report import (
@@ -132,6 +133,27 @@ def run_synthetic_demo_endpoint() -> dict:
     }
 
 
+@app.get("/api/demo/synthetic/files/{filename}")
+def download_synthetic_file(filename: str):
+    allowed = {
+        "SYNTHETIC_Technical_Schedule.pdf",
+        "SYNTHETIC_DPR_Report.pdf",
+        "ground_truth.json",
+    }
+    if filename not in allowed:
+        raise HTTPException(status_code=404, detail="Synthetic demo file not found.")
+    target = SYNTHETIC_DIR / filename
+    if not target.exists():
+        generate_synthetic_demo(SYNTHETIC_DIR)
+    media = "application/pdf" if filename.endswith(".pdf") else "application/json"
+    return FileResponse(target, media_type=media, filename=filename)
+
+
+@app.get("/api/runs")
+def list_runs() -> dict:
+    return {"runs": store.list_runs()}
+
+
 @app.get("/api/runs/{run_id}")
 def get_run(run_id: str) -> dict:
     data = store.load(run_id)
@@ -225,3 +247,9 @@ def export_run(
         return FileResponse(p, media_type="application/pdf", filename=p.name)
 
     raise HTTPException(status_code=400, detail=f"Unsupported export format: {format}")
+
+
+# Serve built React dashboard at '/' when frontend/dist exists (single-command launch)
+_FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if _FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(_FRONTEND_DIST), html=True), name="frontend")
