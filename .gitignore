@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Runtime / Local data
+.dpr_sakshya_store/
+runs/
+*.sqlite
+*.db
+
+# IMPORTANT: Never commit real NHAI sample DPR PDFs or bulk extracted text
+*.pdf
+!synthetic_demo/SYNTHETIC_Technical_Schedule.pdf
+!synthetic_demo/SYNTHETIC_DPR_Report.pdf
+real_dpr/
+sample_dpr/
+private_data/
