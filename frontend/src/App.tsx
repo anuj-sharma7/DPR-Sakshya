@@ -1332,11 +1332,6 @@ export default function App() {
           </div>
         </div>
       )}
-
-      <footer className="footer">
-        DPR-Sakshya · NHAI Innovation Hackathon 8.0 · Team Leader: Anuj Sharma (Birla Institute of
-        Technology, Mesra) · Deterministic &amp; Evidence-Linked Review
-      </footer>
     </div>
   );
 }
