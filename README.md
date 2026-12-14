@@ -4,6 +4,8 @@
 
 Built for the **NHAI Innovation Hackathon 8.0**.
 
+**Live demo:** https://dpr-sakshya.onrender.com (free instance; first load may take ~50 seconds to wake)
+
 > **Design Principle — Not a Chatbot:**  
 > Mismatches are decided **solely by deterministic rules** comparing extracted values with page-level provenance, or by completeness checks. No LLM decides whether an inconsistency exists. Every observation is labelled **for officer review**, and IRC/MoRTH clause references are never fabricated.
 
